@@ -99,6 +99,28 @@
   :target {
     scroll-margin-top: 6rem;
   }
+
+  /*
+   * Vídeos de fundo: nenhuma superfície de reprodução, nunca.
+   *
+   * Esta é a SEGUNDA linha de defesa, não a única — o React já renderiza sem
+   * `controls` e o poster fica por cima até o evento `playing` (ver
+   * CinematicVideo). Estes pseudo-elementos são proprietários do WebKit e
+   * cobrem o caso em que o Safari desenha o botão central de play ao recusar
+   * o autoplay (baixo consumo, economia de dados, política do navegador).
+   */
+  video[data-cinematic-video]::-webkit-media-controls,
+  video[data-cinematic-video]::-webkit-media-controls-enclosure,
+  video[data-cinematic-video]::-webkit-media-controls-panel,
+  video[data-cinematic-video]::-webkit-media-controls-play-button,
+  video[data-cinematic-video]::-webkit-media-controls-overlay-play-button,
+  video[data-cinematic-video]::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+    appearance: none;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 @layer components {

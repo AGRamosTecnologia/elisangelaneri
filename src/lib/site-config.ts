@@ -24,8 +24,8 @@ export const contact = {
   /** Formato E.164 sem símbolos, exigido pelo wa.me */
   whatsappNumber: "5571982599391",
   whatsappDisplay: "+55 71 98259-9391",
-  instagramHandle: "@elisangella_lisa",
-  instagramUrl: "https://www.instagram.com/elisangella_lisa/",
+  instagramHandle: "@elisangelaneri.fisio",
+  instagramUrl: "https://www.instagram.com/elisangelaneri.fisio/",
 } as const;
 
 export const location = {

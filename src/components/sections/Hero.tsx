@@ -12,29 +12,38 @@ export function Hero() {
       className="on-dark relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-brand-950 lg:justify-center"
     >
       {/*
-        O vídeo é a própria seção, não um player embutido.
-        No mobile ele ocupa a faixa superior: em retrato o `object-cover`
-        exibe a altura inteira do quadro 16:9, então um contêiner de tela
-        cheia ampliaria demais o rosto e jogaria o texto sobre ele. Limitar
-        a altura devolve o enquadramento original. No desktop o vídeo volta
-        a preencher a seção, com o conteúdo no espaço livre à esquerda.
+        O vídeo é a própria seção, não um player embutido: sangra por toda a
+        altura do Hero em qualquer viewport (wrapper absoluto com inset-0,
+        100% x 100%, overflow hidden e object-cover no <video>). Nada de
+        altura fixa em svh — foi o que abria uma faixa do fundo verde no meio
+        da seção assim que o vídeo terminava antes do fim do bloco.
+
+        Em retrato o corte do quadro 16:9 é só horizontal, então o
+        object-position acompanha a profissional: 70% mantém cabelo e ombros
+        dentro do enquadramento em telas estreitas.
       */}
       <CinematicVideo
         name="hero"
         scene="Elisângela em seu ambiente de atendimento"
         priority
-        objectPosition="object-[68%_center] lg:object-center"
-        className="h-[46svh] [@media(max-height:700px)]:h-[38svh] lg:h-full"
+        decorative
+        objectPosition="object-[70%_center] lg:object-center"
       />
 
-      <VideoScrim
-        side="left"
-        heightClass="h-[46svh] [@media(max-height:700px)]:h-[38svh]"
-      />
+      {/* Mesma cobertura do vídeo: o degradê atravessa o Hero inteiro,
+          sem emenda, e sustenta o contraste do texto sobre o quadro. */}
+      <VideoScrim side="left" heightClass="h-full" fullBleed />
 
-      {/* Os dois CTAs precisam caber acima da dobra; em telas curtas
-          (iPhone SE, 667px) o vídeo cede altura para o conteúdo. */}
-      <div className="relative mx-auto w-full max-w-7xl px-5 pb-12 pt-[38svh] [@media(max-height:700px)]:pt-[29svh] sm:pb-20 lg:px-8 lg:pb-32 lg:pt-40">
+      {/*
+        O recuo inferior no intervalo de tablet é proporcional à viewport, e
+        não fixo. O reveal usa rootMargin -10% na base: com 5rem fixos, num
+        iPad em retrato (1024px de altura) a linha de CTAs ficava a 922px —
+        abaixo do limite de 921,6px — e, deslocada 28px para baixo pelo
+        próprio estado inicial da animação, nunca chegava a intersectar.
+        Resultado: os dois CTAs ficavam invisíveis acima da dobra até o
+        primeiro scroll. `max()` nunca reduz o espaçamento atual.
+      */}
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-12 pt-24 sm:pb-[max(5rem,12svh)] sm:pt-28 lg:px-8 lg:pb-32 lg:pt-40">
         <div className="max-w-xl lg:max-w-2xl">
           <div
             className="flex flex-wrap items-center gap-x-3 gap-y-2 text-canvas/85"
