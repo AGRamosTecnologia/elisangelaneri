@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+/*
+ * DESIGN SYSTEM — Elisângela Neri
+ *
+ * A paleta NÃO foi escolhida por recomendação genérica: os verdes abaixo
+ * foram amostrados diretamente dos pixels da logomarca real (ver
+ * public/brand/logo-elisangela-neri.png). Os tons neutros são quentes
+ * (papel/madeira) para afastar a página da estética hospitalar fria.
+ */
+@theme {
+  /* Verdes da marca — amostrados da logomarca */
+  --color-brand-50: #f1f6ef;
+  --color-brand-100: #d9e7d6; /* sálvia pálido da logo */
+  --color-brand-200: #c9e3c0;
+  --color-brand-300: #a3d194;
+  --color-brand-400: #77bc63;
+  --color-brand-500: #55a53c;
+  --color-brand-600: #45882c;
+  --color-brand-700: #356826; /* verde dominante da logo */
+  --color-brand-800: #295919; /* verde mais profundo da logo */
+  --color-brand-900: #1b2e16;
+  --color-brand-950: #101d0c;
+
+  /* Neutros quentes: papel, osso, areia, madeira */
+  --color-canvas: #f7f5f0;
+  --color-bone: #ede8de;
+  --color-sand: #dcd3c3;
+  --color-wood: #8a5a33;
+  --color-ink: #17200f;
+  --color-ink-muted: #4d573f;
+
+  /*
+   * Verde do WhatsApp. Usamos o tom escuro oficial (#1DA851) em vez do
+   * #25D366: com o glifo branco, o tom claro rende apenas 1,98:1 e reprova
+   * no mínimo de 3:1 exigido para elementos gráficos (WCAG 1.4.11). O tom
+   * escuro chega a 3,10:1 e o hover, a 4,14:1, preservando o reconhecimento
+   * da marca.
+   */
+  --color-whatsapp: #1da851;
+  --color-whatsapp-dark: #128c7e;
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Raios orgânicos, variados — nunca o mesmo arredondamento em tudo */
+  --radius-organic: 1.5rem 1.75rem 1.25rem 2rem;
+  --radius-leaf: 6rem 0.75rem 6rem 0.75rem;
+
+  --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Compensa o header fixo ao navegar por âncoras */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Foco sempre visível — nunca removido, apenas estilizado */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Sobre mídia escura o anel precisa inverter para continuar visível */
+  .on-dark :focus-visible {
+    outline-color: var(--color-brand-100);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-950);
+  }
+
+  /* Evita que âncoras fiquem escondidas atrás do header */
+  :target {
+    scroll-margin-top: 6rem;
+  }
+}
+
+@layer components {
+  /*
+   * Textura orgânica sutil (grão). Substitui gradientes artificiais como
+   * forma de dar profundidade às superfícies claras.
+   */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Régua tipográfica das seções */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+}
+
+/* ==========================================================================
+   MOTION
+   Sistema próprio, sem biblioteca: IntersectionObserver alterna
+   [data-revealed] e as transições abaixo fazem o resto. Ver src/lib/motion.ts.
+   ========================================================================== */
+
+[data-reveal] {
+  --reveal-delay: 0ms;
+  opacity: 0;
+  transition:
+    opacity 900ms var(--ease-organic) var(--reveal-delay),
+    transform 900ms var(--ease-organic) var(--reveal-delay),
+    clip-path 1100ms var(--ease-organic) var(--reveal-delay),
+    filter 900ms var(--ease-organic) var(--reveal-delay);
+  will-change: opacity, transform;
+}
+
+[data-reveal="up"] {
+  transform: translate3d(0, 28px, 0);
+}
+
+[data-reveal="rise"] {
+  transform: translate3d(0, 56px, 0);
+}
+
+[data-reveal="side"] {
+  transform: translate3d(-32px, 0, 0);
+}
+
+/*
+ * Clip reveal: a mídia se abre como cortina, em vez de fade.
+ *
+ * Assim como no reveal de linha, quem recebe o clip é o FILHO — um
+ * clip-path que zera a área visível do próprio elemento observado faz o
+ * IntersectionObserver calcular interseção nula e o reveal nunca dispara.
+ */
+[data-reveal="clip"],
+[data-reveal="clip-side"] {
+  opacity: 1;
+  transition: none;
+}
+
+[data-reveal="clip"] > *,
+[data-reveal="clip-side"] > * {
+  transition: clip-path 1200ms var(--ease-organic) var(--reveal-delay);
+}
+
+[data-reveal="clip"] > * {
+  clip-path: inset(0 0 100% 0);
+}
+
+[data-reveal="clip-side"] > * {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-reveal="clip"][data-revealed="true"] > *,
+[data-reveal="clip-side"][data-revealed="true"] > * {
+  clip-path: inset(0 0 0 0);
+}
+
+/*
+ * Reveal de linha de texto, usado em headlines.
+ *
+ * O elemento observado é o CONTÊINER (que corta o excedente) e quem se move
+ * é o filho. Se deslocássemos o próprio elemento observado para fora do pai
+ * com overflow hidden, o IntersectionObserver calcularia área de interseção
+ * zero e o reveal nunca dispararia — a headline ficaria invisível.
+ */
+[data-reveal="line"] {
+  opacity: 1;
+  overflow: hidden;
+  transition: none;
+}
+
+[data-reveal="line"] > * {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1000ms var(--ease-organic) var(--reveal-delay);
+}
+
+[data-reveal="line"][data-revealed="true"] > * {
+  transform: translate3d(0, 0, 0);
+}
+
+[data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0 0 0 0);
+  filter: none;
+  will-change: auto;
+}
+
+/* Camadas de parallax controladas por requestAnimationFrame */
+[data-parallax] {
+  will-change: transform;
+}
+
+/*
+ * prefers-reduced-motion: a experiência estática precisa ser COMPLETA,
+ * nunca uma versão com conteúdo invisível. Tudo aparece imediatamente.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  [data-parallax] {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+/*
+ * Backdrop dos modais: o ::backdrop não é alcançável por classe utilitária,
+ * então a transição de opacidade fica aqui, espelhando o data-state do
+ * <dialog>. A regra global de prefers-reduced-motion acima já zera a duração.
+ */
+dialog[data-modal]::backdrop {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-organic);
+}
+
+dialog[data-modal][data-state="open"]::backdrop {
+  opacity: 1;
+}
+
+/*
+ * Flutuação do botão do WhatsApp: sobe poucos pixels, devagar, e passa a
+ * maior parte do ciclo em repouso — presença sem insistência. Nada de
+ * pulsar, escalar ou tremer.
+ */
+@keyframes fab-float {
+  0%,
+  60%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  75% {
+    transform: translate3d(0, -6px, 0);
+  }
+  88% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+.animate-fab-float {
+  animation: fab-float 5s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+
+/* Respiração muito lenta de elementos decorativos orgânicos */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(1.5deg);
+  }
+}
+
+.animate-breathe {
+  animation: breathe 14s ease-in-out infinite;
+}
+
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-hint {
+  animation: scroll-hint 2.4s var(--ease-organic) infinite;
+}
