@@ -67,10 +67,13 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/brand/monograma-en.png",
-  },
+  /*
+   * Sem bloco `icons`: `src/app/favicon.ico` e `src/app/apple-icon.png` são
+   * convenções de arquivo do App Router, e o Next já gera as tags com
+   * `sizes` e `type` corretos — nada para manter em sincronia à mão. Os dois
+   * saem do ligado "EN" da logomarca (public/brand/), em creme sobre o verde
+   * da marca, com o traço engrossado nos tamanhos pequenos.
+   */
 };
 
 export const viewport: Viewport = {
